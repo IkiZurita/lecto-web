@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecto se mudó</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;background:#0f0f10;color:#f2f2f3;max-width:28rem;margin:0 auto;padding:2rem 1.25rem}
+  a,button{display:block;box-sizing:border-box;width:100%;margin:.75rem 0;padding:.85rem;border-radius:12px;text-align:center;font:600 1rem system-ui,sans-serif;text-decoration:none;border:0}
+  a{background:#ff8c00;color:#fff} button{background:#28282b;color:#f2f2f3}
+  textarea{width:100%;box-sizing:border-box;height:6rem} p{color:#a1a1a6} [hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>Lecto se mudó</h1>
+<p>La nueva dirección es <strong>lecto-app-ikz.web.app</strong>.</p>
+<div id="old" hidden>
+  <p>En este dispositivo hay progreso guardado aquí. Cópialo y, en la nueva dirección, entra en Ajustes → Restaurar respaldo.</p>
+  <button id="copy">Copiar mi progreso</button>
+  <textarea id="text" readonly hidden></textarea>
+</div>
+<a href="https://lecto-app-ikz.web.app/">Abrir Lecto</a>
+<script>
+  // The old app stored its data under "flutter.*". The session is removed:
+  // other pages on this domain could read it.
+  var data = {};
+  Object.keys(localStorage).forEach(function (key) {
+    if (key.indexOf('flutter.') !== 0) return;
+    if (key.indexOf('flutter.cloud_') === 0) return localStorage.removeItem(key);
+    data[key.slice(8)] = JSON.parse(localStorage.getItem(key));
+  });
+  if (data.exercise_records || data.total_xp) {
+    var backup = JSON.stringify({ app: 'lecto', version: 1, data: data });
+    document.getElementById('old').hidden = false;
+    document.getElementById('copy').onclick = function () {
+      var button = this, box = document.getElementById('text');
+      box.value = backup;
+      navigator.clipboard.writeText(backup).then(
+        function () { button.textContent = 'Copiado'; },
+        function () { box.hidden = false; box.select(); });
+    };
+  }
+</script>
+</body>
+</html>
